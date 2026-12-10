@@ -3119,8 +3119,27 @@ const END = add(START,39*WK-1);
 const weekOf = s => Math.floor((toD(s)-toD(START))/DAY/WK)+1;
 const stageOf = w => STAGES.findIndex(st => w>=st.weeks[0] && w<=st.weeks[1]);
 
+// ---------- Bebris videos ----------
+// "Английский язык с нуля до продвинутого" by Alexander Bebris (channel «Английский язык по плейлистам»), Rutube playlists.
+// Exact links are known for the first 20 lessons of each level; the rest open the level's playlist.
+const BEB = [{"lv":"A0","pl":"737046","from":2,"to":50,"ids":["f5575d627314f2d7c201d77cbafb145e","5bdef889a4ffcbf5b7884fe5f769fcb1","aad520cc1b30af40816d329b9aebce4e","8adedbbc5e316c907c6175123b9ec1d1","e55a71d5a58e32974a2aff5cc1003700","df2d139da9de189364819bc4415ac303","4aba8c463abb8101917cb418be888555","e6ceb7e71028f463f989913fe112820d","0f2504de6612eff395e6c85a8f2ebed3","ec9a45d2e7b9ec7430be36cde973de0b","50d006115991c05ce671771aa283759a","b8c182b02a2d6a9450ff34354ebb1f19","185eb4d423002173563d985ea4947b7a","1082c61fdea944f8cd21034fd1a5267a","0eb0b03b48466a6fb15dd15aad93ea8f","a24af116734824650eb67292a946a8f5","f99c955397299479d270619a80487cca","57ed48a0ece1f19e0443f58895d79668","c9caa9c75d71aacfb4c932534772ee90","a309e04eac99685d7ae971db984aca4e"]},{"lv":"A1","pl":"759362","from":1,"to":50,"ids":["d31840103288d117f0b5753531b9e475","8c5be18f66e676fdc253e42bda077ce6","58e192d9e3525363d1f466154de1e49e","3dc8b9dabfd9ccf9d44b24ed24400e5f","39871965be93ac593fff7d08fd86fe97","ac79c578212f039a41d32c9e41cf73b1","7745cebbd7305b390e88fa276f5e3636","570fe1efd6b042abccf838294aa0b6a8","2aee6f098463f9166642f5b8cf060385","daeea355e3887ec4bfebd26d766ff01f","e2e2c994f891d8529518908e88a9e2e4","6d75131791b41c133025989a74459743","e7f9aa060e7d2944588b9f783d75e717","ad2b3f2920c1b001c0bb782c5d522e22","d2a06bd3e20afa90c671aa2a9580857f","5a52f711184da7913cb47de2a11b0723","120b5c0e985810ddb4e10d0334f41371","681fc4adc91c4fbd0b8b30fabe5478b0","64ce35ee54f99bf135425b5f4d51ae80","4007089fb24ff0ed9ac38fac870aa7a3"]},{"lv":"A2","pl":"763290","from":1,"to":50,"ids":["a924e654d50d1785591699c947ea265a","02ed8ac03caff48ac3e8cd9d8920cd45","c2b477aa93213cd3da48e658d05d11fd","5f5c1c6fc7533bd41c832937e7b7c877","050d53844a17987dbdf8f0e56a9a2d73","77dfdfb877ffeba498c104fa464bfe42","e00ab611e45fe1e27abfddbc77896e11","1a7deeb55b28034284e031ffb8cf2d43","93f54212f39a916029354c6f63cc630e","03193a9fe8a3743c3266df15ae682169","65380a98e85a3b5bb549ac987687b7b8","bb6a022923181a2e532cdee022685da7","758549da138cae91cce37faefd17745b","b523080b949e0e3d94c8bbdcbabbc05f","da616a4d54c452c2ac5de3e899d3e498","f5ae77f22de404761f93edba85ee34db","3acd907fc46381d9ca4d681a5898c15c","a03dde97da8c5db77d20bf881232bdb8","9e02b130963c17c9fe527c90ac859df2","4f48abd1fefdf6d9eced3df45fa41d00"]},{"lv":"B1","pl":"783728","from":1,"to":50,"ids":["e1d5145bb769b2160d177e086bb081da","b22dbfa8f2241d5c76c5aec893013663","b275ef737cc00128176a772d0e3651f2","0d6df622cd11c5d77b3cc0535d6a2ee1","088ecdca1ce78cde1f5b8b6438ad0d89","235569634ecfa0c8896fb6f607407441","15d262d67f6f0c78ba861467a440f337","a745004617f154ec5b8ff2b00ba4742f","e789456fd3459592b5f59d7ca7e995a9","d8ed785ae15d0e70bab2b1264cb3b1a2","b71e68a11440182e270ddf04716810aa","15430209b9a0c6ac13278078bb15c850","38b69c8927950a920931c9a75b4c6419","8fe24d6f497a367ef690ef4b453b5ba2","2e01d13ee3d5a7191cf7339f5740cbed","0283684be195f8c8018bae1731998dda","2c6dee709cfbbf8242e7d5c37e59a284","5e58b442df6b2a7f6ff0816fcbbc213f","81b6e94110ba0da23f2c6de703fdace0","6165f871f36a4a490c1108482a986511"]},{"lv":"B2","pl":"811664","from":1,"to":50,"ids":["a120e950811005dddd4612f6e8ffe68a","49034b48214b35d3b1a4278a3f0ab867","f5ca2703623f910573dc593ef36af263","15eb5089cbba7e0f1bae1cb29e16fdd3","f0f2cfdc8843943ede2efced3e269487","36401139440ff6f28e56792992dd6794","fd7468f4f5c0756305d57f963db367b3","b704db44251c48b3ca2652f77f0ec0f5","4888d5ba825286c284d0ed7f28f73cd9","5b34a7805724ea197e8b72fcd9a4dcde","45d99969c43b1f6a883e4bac711af3ab","0c4920378b7016a117d3bb08af122075","e99b72a3cdc3119555e991de7300b25d","969cc6069651438f394eba4538d4f95a","8778735e96d3bff5fe4bc0cbc012f4be","fd8cb061fa159526a411b4a20f54c4c4","75ce3703a8518ffcd1ea8167d27efb7e","5004f971952ddaacaf4ea47fba9615f6","22c8b2f685c180698fad05f08349dab4","19c44f5027c7837a475436475567cab6"]},{"lv":"C1","pl":"839232","from":1,"to":50,"ids":["ad804ec676c5ec3cf755c0a8a25170cb","a7411a3a4f63a91c4215e131580e5ac2","4437f12b24d11b269db8ae0d8efc40f1","cfb6e2ce8d9212df5fa6fd0cd837d852","61dbaac23aaac1db7cee2514881d5421","76107c259d5638a5af2cc4cce3bf9206","90db48cdf2c558f3f94bd04fc85da839","bbc44fbc124a03cbf9a2913a160cb498","29e20fdc825d1ec45f3515e514237ae4","e43050bb351f08b1ae6f01698dc81a50","8cd2c44875a3f4bb4cb8fd59f150bd38","e0dcbb093e08734b8224b12b27542b44","65379de86328bc81f738cbcd160c9ca0","56a29d9daa604b984944961ddab9b6ba","c153c1c981d70c9fb0a7ea8665945d98","e88512e2f0bb03b0a53370b2a36b2289","078e6187ed89e2886c5da0108d25e63c","97edcf7afb04a9fc92ff8faf9abbd34c","47fb463c21a715db4ff71be4e1c24114","ce72c8348affd2df71a7576ed41e72c0"]}];
+const BEB_MIN = 20;
+// Which blocks each level is watched in: A1+A2 with stage 1, B1 + first half of B2 with stage 2,
+// the rest of B2 + C1 with stage 3; blocks 38–39 stay free for the exam. A0 is optional (below the starting level).
+const BEB_PLAN = [[["A1","A2"],1,12],[["B1",["B2",1,25]],13,25],[[["B2",26,50],"C1"],26,37]];
+const bebLvl = lv => BEB.find(L => L.lv===lv);
+const bebId = (lv,n) => `bv-${lv}-${n}`;
+function bebUrl(lv,n){ const L = bebLvl(lv), v = L.ids[n-L.from]; return v ? `https://rutube.ru/video/${v}/?playlist=${L.pl}` : `https://rutube.ru/plst/${L.pl}/`; }
+const BEB_W = {}; // block -> [[lv,n], …]
+(function(){
+  for(const [parts,b0,b1] of BEB_PLAN){
+    const seq = []; parts.forEach(x => { const [lv,a,b] = Array.isArray(x) ? x : [x, bebLvl(x).from, bebLvl(x).to]; for(let n=a; n<=b; n++) seq.push([lv,n]); });
+    const nb = b1-b0+1; seq.forEach((v,i) => (BEB_W[b0 + Math.floor(i*nb/seq.length)] ||= []).push(v));
+  }
+})();
+
 // ---------- tasks ----------
-const SKILL = {grammar:"грамматика",words:"слова",listening:"аудирование",reading:"чтение",speaking:"говорение",writing:"письмо",test:"тесты"};
+const SKILL = {grammar:"грамматика",words:"слова",listening:"аудирование",reading:"чтение",speaking:"говорение",writing:"письмо",test:"тесты",video:"видео"};
 const NORMAL = [
  [["words",15],["grammar",60,"new"],["listening",45,"bbc"]],
  [["words",15],["reading",60,"le"],["grammar",45,"ex"]],
@@ -3159,6 +3178,8 @@ function taskInfo(w,skill,kind){
       else if(w>=26){ out.title = "Чтение: 1 passage IELTS на 20 минут"; out.links=[["Пробный Reading","https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/reading"]]; }
       else { out.title = `Чтение: LearnEnglish ${L.toUpperCase()}`; out.links=[["LearnEnglish Reading",LE+"reading/"+L]]; }
       break;
+    case "video": { const [lv,n] = kind.split(":"), L = bebLvl(lv), exact = !!L.ids[Number(n)-L.from];
+      out.title = `Видео: курс Бебриса ${lv}, урок ${n}`; out.links = [[exact ? "Смотреть на Rutube" : `Плейлист ${lv}, найдите урок ${n}`, bebUrl(lv,Number(n))]]; out.anchor = "#videos"; break; }
     case "speaking": out.title = `Говорение с ChatGPT: «${v}»`; out.gpt = speakPrompt(w); break;
     case "writing": out.title = kind==="sat" ? `Письмо: ${t}` : `Письмо: черновик по теме «${v}»`; if(w>=15) out.gpt = writePrompt(w); break;
     case "test":
@@ -3210,10 +3231,12 @@ function buildRecaps(){
 }
 function buildBase(){
   recapsBuilt = false; DDM = {};
-  const C = cfg(), days = studyOffs(), f = C.hours*WK/7/13;
+  const C = cfg(), days = studyOffs(), blockMin = C.hours*WK/7*60;
   BASE.length = 0; for(const k in BYID) delete BYID[k];
   for(let w=1; w<=39; w++){
-    const tpl = REVIEW.has(w)?REV:NORMAL;
+    const tpl = REVIEW.has(w)?REV:NORMAL, vids = BEB_W[w]||[];
+    const f = Math.max(0.4, blockMin - vids.length*BEB_MIN) / (13*60);
+    vids.forEach(([lv,n],i) => { const x = {id:bebId(lv,n), w, date:add(START,(w-1)*WK+days[Math.min(days.length-1, Math.floor((i+0.5)*days.length/vids.length))]), skill:"video", min:BEB_MIN, kind:`${lv}:${n}`}; BASE.push(x); BYID[x.id] = x; });
     const flat = []; tpl.forEach((day,d)=> day.forEach(([skill,min,kind],i)=> flat.push({id:`w${w}d${d}t${i}`, w, d, skill, kind, min: Math.max(10, Math.round(min*f/5)*5)})));
     const total = flat.reduce((a,t)=>a+t.min,0); let cum = 0;
     flat.forEach(t => {
@@ -3324,7 +3347,7 @@ let selDate = null, calMonth = null;
 function toast(msg, ms){ const el=$("#toast"); el.classList.toggle("up", !!S.timer); el.textContent=msg; el.hidden=false; clearTimeout(el._t); el._t=setTimeout(()=>el.hidden=true,ms||2200); }
 
 // Tab groups: the tab and the pages it covers. Pages of a group get a small sub-navigation.
-const GROUPS = [["home",[["home","Сегодня"],["today","Календарь"]]],["course",[]],["practice",[]],["cards",[["cards","Карточки"],["dict","Словарь"]]],["notes",[]],["progress",[]],["ielts",[["howto","Как пользоваться"],["ielts","Всё об IELTS"],["materials","Материалы"]]]];
+const GROUPS = [["home",[["home","Сегодня"],["today","Календарь"]]],["course",[["course","Уроки"],["videos","Видео Бебриса"]]],["practice",[]],["cards",[["cards","Карточки"],["dict","Словарь"]]],["notes",[]],["progress",[]],["ielts",[["howto","Как пользоваться"],["ielts","Всё об IELTS"],["materials","Материалы"]]]];
 function tabGroup(route){ if(STAGES.some(s=>s.id===route)) route = "course"; return GROUPS.find(([k,p]) => k===route || p.some(x=>x[0]===route)) || GROUPS[0]; }
 const LEAD = {home:"Начинайте отсюда каждый день: план из 4 шагов, сверху вниз.", today:"Календарь всех 39 блоков по 2 недели. Пропущенное переносится только в пределах текущей недели, долг не копится.", course:"Уроки по неделям. В каждом дне теория и задания от простых к сложным.", practice:"Короткие упражнения после урока, 15–20 минут: выберите одну плитку.", cards:"Карточки слов: новые слова недели и повторение по интервалам.", dict:"Словарь всех слов курса с поиском.", notes:"Ваши конспекты из всех недель и свободные заметки.", progress:"Результаты пробных тестов, активность и резервная копия.", ielts:"Всё об экзамене: формат, баллы, критерии.", materials:"Внешние материалы: видео, тесты, подкасты.", howto:"Как устроен сайт и как заниматься каждый день."};
 function subnav(route){ const g = tabGroup(route), key = STAGES.some(s=>s.id===route) ? "course" : route; return (g[1].length ? `<nav class="subnav">${g[1].map(([k,v])=>`<a href="#${k}" class="${k===route?"on":""}">${v}</a>`).join("")}</nav>` : "") + (LEAD[key] ? `<p class="lead">${LEAD[key]}</p>` : ""); }
@@ -4568,6 +4591,24 @@ function noteBox(w){
   const txt = (S.notes||{})[w] || "";
   return `<div><h4>Мой конспект</h4><textarea class="note" data-note="${w}" rows="${Math.max(4, Math.min(14, txt.split("\n").length+1))}" placeholder="Правило своими словами, примеры, слова, ошибки, которые хочу запомнить…">${esc(txt)}</textarea><p class="hint">Сохраняется автоматически. Все конспекты собраны на странице <a href="#notes">«Конспекты»</a>.</p></div>`;
 }
+function viewVideos(){
+  const T = today(), sched = BASE.filter(t => t.skill==="video");
+  const all = BEB.flatMap(L => Array.from({length:L.to-L.from+1}, (_,i) => [L.lv, L.from+i]));
+  const doneN = all.filter(([lv,n]) => S.done[bebId(lv,n)]).length;
+  const due = sched.filter(t => t.date <= T && !S.done[t.id]).length;
+  const cur = (sched.find(t => !S.done[t.id]) || {}).kind;
+  const levels = BEB.map(L => {
+    const ns = Array.from({length:L.to-L.from+1}, (_,i) => L.from+i), d = ns.filter(n => S.done[bebId(L.lv,n)]).length;
+    const open = cur ? cur.startsWith(L.lv+":") : L.lv==="A1";
+    const rows = ns.map(n => { const id = bebId(L.lv,n), t = BYID[id], done = !!S.done[id], exact = !!L.ids[n-L.from];
+      return `<li class="task${done?" done":""}"><input type="checkbox" id="cb-${id}" data-task="${id}" ${done?"checked":""} aria-label="Посмотрено"><div><label class="tt" for="cb-${id}">${L.lv}, урок ${n}</label><div class="tmeta"><a href="${bebUrl(L.lv,n)}" target="_blank" rel="noopener">${exact?"Смотреть на Rutube":"Открыть плейлист, урок "+n} ↗</a>${t?`<span class="chip">по плану ${fmt(t.date)} · блок ${t.w}</span>`:`<span class="chip">по желанию</span>`}</div></div></li>`; }).join("");
+    return `<details class="panel" id="beb-${L.lv}"${open?" open":""}><summary><b>${L.lv}</b> · ${d} из ${ns.length}${L.lv==="A0"?" · по желанию: уровень ниже вашего, можно смотреть на скорости 1.5×":""}</summary><ul class="tasks">${rows}</ul></details>`;
+  }).join("");
+  return `<h2>Видео <em>Бебриса</em></h2>
+  <p class="sub">Курс «Английский язык с нуля до продвинутого» Александра Бебриса, канал «Английский язык по плейлистам». Уроки уровней A1–C1 разложены по блокам, примерно 4 видео в неделю по ~20 минут, и стоят в расписании дня. A0 по желанию. Отметка здесь и в расписании одна и та же.</p>
+  <div class="pills"><span class="pill">посмотрено ${doneN} из ${all.length}</span>${due?`<span class="pill">по плану к сегодняшнему дню осталось ${due}</span>`:""}</div>
+  ${levels}`;
+}
 function viewNotes(){
   const wk = new Set([...Object.entries(S.notes||{}).filter(([,t])=>t&&t.trim()).map(([w])=>w), ...Object.entries(S.links||{}).filter(([,l])=>l.length).map(([w])=>w)]);
   const weekNotes = [...wk].map(w=>[w,(S.notes||{})[w]||""]).map(([w,t])=>({kind:"w", id:w, title:`Неделя ${w}: ${W[w][0]}`, sub:W[w][1], text:t, stage:STAGES[stageOf(Number(w))].name})).sort((a,b)=>a.id-b.id);
@@ -5659,7 +5700,7 @@ function render(){
   const sameRoute = view.dataset.route === r, openState = sameRoute ? Object.fromEntries([...view.querySelectorAll("details[id]")].map(d=>[d.id, d.open])) : null;
   const plainOpen = sameRoute ? [...view.querySelectorAll("details:not([id])")].map(d=>d.open) : null;
   view.dataset.route = r;
-  view.innerHTML = r==="practice" ? viewPractice() : r==="ielts" ? viewIelts() : r==="notes" ? viewNotes() : r==="cards" ? viewCards() : r==="dict" ? viewDict() : r==="progress" ? viewProgress() : r==="materials" ? viewMaterials() : si>=0 ? viewCourse(si) : r==="course" ? viewCourse(-1) : r==="today" ? viewToday() : r==="howto" ? viewHowto() : viewHome();
+  view.innerHTML = r==="practice" ? viewPractice() : r==="ielts" ? viewIelts() : r==="notes" ? viewNotes() : r==="videos" ? viewVideos() : r==="cards" ? viewCards() : r==="dict" ? viewDict() : r==="progress" ? viewProgress() : r==="materials" ? viewMaterials() : si>=0 ? viewCourse(si) : r==="course" ? viewCourse(-1) : r==="today" ? viewToday() : r==="howto" ? viewHowto() : viewHome();
   view.insertAdjacentHTML("afterbegin", subnav(r));
   if(openState){ restoring = true; view.querySelectorAll("details[id]").forEach(d => { if(d.id in openState) d.open = openState[d.id]; }); view.querySelectorAll("details:not([id])").forEach((d,i) => { if(i < plainOpen.length) d.open = plainOpen[i]; }); setTimeout(()=>restoring=false, 0); }
   if(r==="course" || si>=0) courseFilter();
