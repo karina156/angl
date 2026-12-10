@@ -4296,8 +4296,1267 @@ const VTARGET = (() => {
   return target;
 })();
 const VSET = Object.fromEntries(VOCAB.map(st => [st.id, st]));
+// Frequent general words A2–B2 (our own list, Russian translations ours), "en | ru" per line.
+// A2 → B1 → B2 words are spread over the study blocks (~43 per block), mixed into the block's card set.
+const FREQ_RAW = {A2:`ability | способность
+abroad | за границей
+accept | принимать, соглашаться
+accident | авария, несчастный случай
+actually | на самом деле
+add | добавлять
+adult | взрослый
+advantage | преимущество
+adventure | приключение
+advertisement | реклама, объявление
+advice | совет
+afraid | испуганный; боюсь, что
+air | воздух
+alive | живой
+allow | позволять
+alone | один, в одиночестве
+already | уже
+amazing | потрясающий
+angry | сердитый
+animal | животное
+announce | объявлять
+another | другой, ещё один
+answer | ответ; отвечать
+anywhere | где угодно, нигде (в отриц.)
+appear | появляться; казаться
+area | район, область
+arrive | прибывать
+article | статья
+artist | художник
+asleep | спящий
+attention | внимание
+available | доступный, свободный
+average | средний
+avoid | избегать
+awful | ужасный
+background | фон; происхождение
+bake | печь
+balance | баланс, равновесие
+band | группа (музыкальная)
+bank | банк; берег
+basic | основной, базовый
+battery | батарейка
+beach | пляж
+bear | медведь; выносить, терпеть
+beat | бить; побеждать
+beautiful | красивый
+become | становиться
+begin | начинать
+behave | вести себя
+behind | позади
+believe | верить
+belong | принадлежать
+below | ниже, под
+between | между
+bill | счёт (к оплате)
+birth | рождение
+blood | кровь
+board | доска; садиться (в транспорт)
+boil | кипятить, варить
+boss | начальник
+bottom | дно, низ
+brain | мозг
+branch | ветка; филиал
+brave | смелый
+break | ломать; перерыв
+breath | дыхание
+bridge | мост
+bring | приносить
+build | строить
+burn | гореть, жечь
+business | бизнес, дело
+busy | занятой
+button | кнопка, пуговица
+calm | спокойный
+camera | фотоаппарат, камера
+cancel | отменять
+care | забота; заботиться
+careful | осторожный
+carry | нести
+cash | наличные
+catch | ловить; успеть на
+cause | причина; вызывать
+celebrate | праздновать
+centre | центр
+century | век, столетие
+certain | уверенный; определённый
+chance | шанс, возможность
+change | изменение; менять
+character | характер; персонаж
+charge | заряжать; плата
+cheap | дешёвый
+check | проверять
+choice | выбор
+choose | выбирать
+church | церковь
+clean | чистый; убирать
+clear | ясный, понятный
+climb | взбираться
+close | близкий; закрывать
+clothes | одежда
+cloud | облако
+coast | побережье
+collect | собирать
+comfortable | удобный
+common | общий; распространённый
+company | компания
+compare | сравнивать
+competition | соревнование, конкурс
+complain | жаловаться
+complete | полный; завершать
+concert | концерт
+condition | состояние; условие
+connect | соединять
+contact | контакт; связываться
+continue | продолжать
+control | контроль; управлять
+conversation | разговор
+cook | готовить; повар
+copy | копия; копировать
+corner | угол
+correct | правильный; исправлять
+cost | стоимость; стоить
+count | считать
+couple | пара
+cover | обложка; покрывать
+crazy | сумасшедший
+create | создавать
+crime | преступление
+cross | пересекать
+crowd | толпа
+culture | культура
+cup | чашка
+customer | клиент, покупатель
+cut | резать
+damage | ущерб; повреждать
+danger | опасность
+dark | тёмный
+date | дата; свидание
+dead | мёртвый
+deal | сделка; иметь дело
+decide | решать
+deep | глубокий
+definitely | определённо
+deliver | доставлять
+depend | зависеть
+describe | описывать
+design | дизайн; проектировать
+detail | деталь, подробность
+develop | развивать
+die | умирать
+difference | разница
+difficult | трудный
+dinner | ужин
+direction | направление
+dirty | грязный
+disappear | исчезать
+discover | обнаруживать, открывать
+discuss | обсуждать
+dish | блюдо
+distance | расстояние
+divide | делить
+doubt | сомнение; сомневаться
+download | скачивать
+draw | рисовать
+dream | мечта, сон; мечтать
+dress | платье; одеваться
+dry | сухой; сушить
+during | в течение, во время
+duty | обязанность
+early | ранний, рано
+earn | зарабатывать
+earth | земля
+easily | легко
+education | образование
+effect | эффект, влияние
+effort | усилие
+either | любой из двух; тоже (в отриц.)
+electricity | электричество
+else | ещё, другой
+email | электронное письмо
+emergency | чрезвычайная ситуация
+empty | пустой
+end | конец; заканчивать
+energy | энергия
+enjoy | наслаждаться, нравиться
+enough | достаточно
+enter | входить
+equal | равный
+escape | сбегать; побег
+especially | особенно
+even | даже
+event | событие
+ever | когда-либо
+exactly | точно
+exam | экзамен
+excited | взволнованный (радостно)
+excuse | оправдание; извинять
+exercise | упражнение; тренироваться
+exist | существовать
+expect | ожидать
+expert | эксперт
+explain | объяснять
+explore | исследовать
+express | выражать
+extra | дополнительный
+fact | факт
+factory | завод, фабрика
+fail | провалиться, не суметь
+fair | справедливый; ярмарка
+fall | падать; осень (амер.)
+familiar | знакомый
+famous | известный
+fan | болельщик, фанат; вентилятор
+far | далеко
+fashion | мода
+fast | быстрый, быстро
+fault | вина; недостаток
+fear | страх
+feeling | чувство
+fight | драться; бой
+fill | наполнять, заполнять
+final | финальный
+finally | наконец
+find out | выяснять, узнавать
+fine | хороший; штраф
+finish | заканчивать
+fit | подходить по размеру; в форме
+fix | чинить
+flat | квартира; плоский
+flight | полёт, рейс
+floor | пол; этаж
+follow | следовать
+foreign | иностранный
+forest | лес
+forget | забывать
+forgive | прощать
+form | форма, бланк
+free | свободный; бесплатный
+fresh | свежий
+friendly | дружелюбный
+frightened | испуганный
+full | полный
+fun | веселье
+funny | смешной
+future | будущее
+garden | сад
+general | общий
+gift | подарок; талант
+glad | довольный, рад
+global | глобальный
+government | правительство
+grade | оценка; класс
+guess | догадываться
+guest | гость
+guide | гид; руководство
+habit | привычка
+half | половина
+happen | случаться
+hard | твёрдый; трудный; усердно
+hardly | едва, почти не
+hate | ненавидеть
+health | здоровье
+hear | слышать
+heart | сердце
+heat | жара; нагревать
+help | помощь; помогать
+hide | прятать(ся)
+history | история
+hit | ударять
+hold | держать
+hole | дыра
+honest | честный
+hope | надежда; надеяться
+hospital | больница
+huge | огромный
+human | человеческий; человек
+hungry | голодный
+hurry | спешить
+hurt | причинять боль; болеть
+idea | идея
+ill | больной
+illness | болезнь
+imagine | представлять
+immediately | немедленно
+important | важный
+impossible | невозможный
+improve | улучшать
+include | включать
+independent | независимый
+information | информация
+injury | травма
+insect | насекомое
+inside | внутри
+instead | вместо
+interest | интерес
+international | международный
+introduce | представлять, знакомить
+invent | изобретать
+invite | приглашать
+island | остров
+join | присоединяться
+joke | шутка
+journey | поездка, путешествие
+judge | судья; судить
+jump | прыгать
+keep | держать, хранить; продолжать
+key | ключ; ключевой
+kill | убивать
+kind | добрый; вид, тип
+lake | озеро
+land | земля; приземляться
+language | язык
+last | последний; длиться
+late | поздний, поздно
+laugh | смеяться
+law | закон
+lazy | ленивый
+lead | вести, руководить
+least | наименьший; at least — по крайней мере
+leave | уходить, уезжать; оставлять
+lend | давать взаймы
+less | меньше
+lesson | урок
+letter | письмо; буква
+level | уровень
+lie | лежать; лгать
+light | свет; лёгкий
+limit | предел; ограничивать
+line | линия; очередь
+list | список
+local | местный
+lock | замок; запирать
+lonely | одинокий
+lose | терять; проигрывать
+loud | громкий
+luck | удача
+lucky | удачливый, везучий
+main | главный
+manage | справляться; управлять
+manager | менеджер, руководитель
+market | рынок
+marry | жениться, выходить замуж
+material | материал
+matter | иметь значение; дело
+meal | приём пищи, еда
+mean | значить, иметь в виду
+measure | измерять
+medicine | лекарство; медицина
+meet | встречать(ся)
+member | член, участник
+memory | память; воспоминание
+mention | упоминать
+message | сообщение
+middle | середина
+mind | разум; возражать
+miss | скучать; пропускать
+mistake | ошибка
+mix | смешивать
+moment | момент
+mountain | гора
+move | двигать(ся); переезжать
+museum | музей
+nation | нация, народ
+natural | естественный, природный
+nature | природа
+near | рядом, близко
+neighbour | сосед
+nervous | нервный, волнующийся
+noise | шум
+normal | нормальный, обычный
+notice | замечать; объявление
+offer | предложение; предлагать
+office | офис
+often | часто
+online | онлайн
+opportunity | возможность
+opposite | напротив; противоположный
+order | заказ; порядок; заказывать
+ordinary | обычный
+organise | организовывать
+own | собственный; владеть
+pack | упаковывать
+pain | боль
+paint | краска; рисовать
+pair | пара
+part | часть
+partner | партнёр
+pass | проходить; сдать (экзамен)
+past | прошлое
+pay | платить
+peace | мир, покой
+perform | выступать; выполнять
+perhaps | возможно
+period | период
+permission | разрешение
+person | человек
+personal | личный
+photo | фотография
+piece | кусок, часть
+plan | план; планировать
+planet | планета
+plant | растение; сажать
+plastic | пластик
+pleased | довольный
+pocket | карман
+point | точка; смысл; указывать
+police | полиция
+polite | вежливый
+poor | бедный
+popular | популярный
+population | население
+position | положение, должность
+post | почта; публиковать
+power | сила, власть
+practice | практика
+prefer | предпочитать
+prepare | готовить(ся)
+present | подарок; настоящее; представлять
+pretty | симпатичный; довольно
+prevent | предотвращать
+price | цена
+prize | приз
+probably | вероятно
+produce | производить
+programme | программа, передача
+promise | обещание; обещать
+protect | защищать
+proud | гордый
+provide | обеспечивать
+public | общественный
+pull | тянуть
+punish | наказывать
+push | толкать
+quality | качество
+quantity | количество
+question | вопрос
+quick | быстрый
+quiet | тихий
+quite | довольно, вполне
+race | гонка; раса
+rain | дождь
+raise | поднимать
+rate | уровень, ставка
+reach | достигать
+ready | готовый
+real | настоящий
+realise | осознавать
+reason | причина
+receive | получать
+recently | недавно
+record | запись; записывать
+reduce | уменьшать
+refuse | отказываться
+relax | расслабляться
+remember | помнить
+remind | напоминать
+repair | ремонт; чинить
+repeat | повторять
+reply | ответ; отвечать
+report | отчёт; сообщать
+research | исследование
+rest | отдых; остальное
+result | результат
+return | возвращаться
+rich | богатый
+ride | ездить (верхом, на велосипеде)
+right | правый; правильный; право
+ring | кольцо; звонить
+rise | подниматься, расти
+risk | риск
+river | река
+road | дорога
+role | роль
+rule | правило
+safe | безопасный
+same | тот же самый
+save | спасать; экономить, копить
+scared | испуганный
+score | счёт, балл
+screen | экран
+search | поиск; искать
+season | время года, сезон
+seat | место, сиденье
+secret | секрет
+seem | казаться
+sell | продавать
+send | отправлять
+sense | чувство; смысл
+serious | серьёзный
+serve | обслуживать, подавать
+service | услуга, обслуживание
+several | несколько
+shape | форма
+share | делиться
+shock | шок
+shout | кричать
+shy | застенчивый
+sick | больной
+side | сторона
+sign | знак; подписывать
+silence | тишина
+similar | похожий
+simple | простой
+since | с (какого-то времени); так как
+sky | небо
+smell | запах; пахнуть
+smile | улыбка; улыбаться
+smoke | дым; курить
+social | социальный
+society | общество
+soft | мягкий
+solve | решать (задачу)
+sound | звук; звучать
+space | пространство; космос
+speed | скорость
+spend | тратить; проводить (время)
+spirit | дух
+sport | спорт
+spread | распространять(ся)
+square | площадь; квадрат
+staff | персонал
+stage | сцена; этап
+standard | стандарт
+star | звезда
+state | государство; состояние; штат
+stay | оставаться
+steal | красть
+step | шаг
+stick | палка; приклеивать
+still | всё ещё; неподвижный
+stomach | живот, желудок
+stone | камень
+storm | шторм, буря
+strange | странный
+stranger | незнакомец
+strength | сила
+strict | строгий
+strong | сильный
+student | студент
+style | стиль
+subject | предмет; тема
+succeed | преуспевать
+suddenly | внезапно
+suggest | предлагать (идею)
+suit | костюм; подходить
+support | поддержка; поддерживать
+suppose | предполагать
+sure | уверенный
+surprise | сюрприз; удивлять
+surprised | удивлённый
+survive | выживать
+system | система
+take part | принимать участие
+taste | вкус; пробовать
+teach | преподавать
+team | команда
+tear | слеза; рвать
+terrible | ужасный
+thank | благодарить
+thick | толстый, густой
+thin | тонкий, худой
+though | хотя
+throw | бросать
+ticket | билет
+tie | галстук; завязывать
+tired | уставший
+together | вместе
+tool | инструмент
+top | верх, вершина
+total | общий, итоговый
+touch | касаться
+tour | тур, экскурсия
+tourist | турист
+towards | к, по направлению к
+traffic | дорожное движение
+train | поезд; тренировать
+translate | переводить
+travel | путешествовать
+treat | обращаться с; лечить; угощение
+trip | поездка
+trouble | проблема, беда
+true | правдивый, верный
+trust | доверие; доверять
+truth | правда
+try | пытаться; пробовать
+turn | поворачивать(ся); очередь
+type | тип; печатать
+typical | типичный
+umbrella | зонт
+understand | понимать
+unfortunately | к сожалению
+uniform | форма (одежда)
+unless | если не
+upset | расстроенный
+use | использовать
+useful | полезный
+usual | обычный
+usually | обычно
+value | ценность
+various | различный
+view | вид; мнение
+village | деревня
+visit | визит; посещать
+voice | голос
+vote | голосовать
+wait | ждать
+wake up | просыпаться
+wallet | кошелёк
+war | война
+warn | предупреждать
+wash | мыть
+waste | отходы; тратить впустую
+watch | часы; смотреть
+weak | слабый
+wealth | богатство
+weather | погода
+weight | вес
+welcome | приветствовать; добро пожаловать
+wet | мокрый
+whole | целый, весь
+wide | широкий
+wild | дикий
+win | побеждать
+wish | желание; желать
+without | без
+wonder | интересоваться; чудо
+wonderful | замечательный
+wood | дерево (материал); лес
+worried | обеспокоенный
+worry | беспокоиться
+worth | стоящий; стоить (be worth)
+wrong | неправильный
+yet | ещё (в вопр./отриц.); уже
+young | молодой`,
+B1:`absolutely | абсолютно
+academic | академический
+according to | согласно, по словам
+account | счёт, аккаунт; объяснение
+achieve | достигать
+achievement | достижение
+action | действие
+active | активный
+activity | деятельность, занятие
+actual | фактический
+admire | восхищаться
+admit | признавать
+adopt | принимать; усыновлять
+affect | влиять
+afford | позволить себе
+aim | цель; стремиться
+alternative | альтернатива
+amount | количество, сумма
+analyse | анализировать
+ancient | древний
+anxious | тревожный
+apparently | по-видимому
+appearance | внешность
+apply | подавать заявление; применять
+appreciate | ценить
+approach | подход; приближаться
+appropriate | подходящий, уместный
+approve | одобрять
+argument | спор; аргумент
+arrange | устраивать, договариваться
+arrangement | договорённость
+aspect | аспект
+assist | помогать
+assume | предполагать
+atmosphere | атмосфера
+attach | прикреплять
+attack | нападение; нападать
+attempt | попытка; пытаться
+attend | посещать
+attitude | отношение
+attract | привлекать
+author | автор
+aware | осведомлённый
+awareness | осознание, осведомлённость
+basis | основа
+behaviour | поведение
+belief | убеждение, вера
+beyond | за пределами
+budget | бюджет
+burden | бремя
+calculate | вычислять
+campaign | кампания
+candidate | кандидат
+capacity | вместимость; способность
+category | категория
+cell | клетка; камера
+challenge | вызов, трудная задача
+channel | канал
+charity | благотворительность
+chemical | химический; химикат
+citizen | гражданин
+claim | утверждать; заявка
+code | код
+combine | сочетать
+comment | комментарий
+commercial | коммерческий
+commit | совершать; обязываться
+communicate | общаться
+community | сообщество
+comparison | сравнение
+compete | соревноваться
+complex | сложный
+concentrate | сосредоточиться
+concern | беспокойство; касаться
+conclusion | вывод, заключение
+confident | уверенный
+confirm | подтверждать
+conflict | конфликт
+confused | сбитый с толку
+consequence | последствие
+consider | рассматривать, считать
+consist of | состоять из
+constant | постоянный
+construct | строить
+consume | потреблять
+consumer | потребитель
+contain | содержать
+content | содержание
+context | контекст
+contract | контракт
+contrast | контраст
+contribute | вносить вклад
+convince | убеждать
+cope with | справляться с
+creative | творческий
+criminal | преступник; уголовный
+crisis | кризис
+criticise | критиковать
+crucial | решающий
+current | текущий
+currently | в настоящее время
+data | данные
+debate | дебаты; обсуждать
+decision | решение
+decline | снижение; снижаться
+decrease | уменьшение; уменьшаться
+define | определять
+definition | определение
+demand | спрос; требовать
+democracy | демократия
+deny | отрицать
+department | отдел
+depressed | подавленный
+deserve | заслуживать
+desire | желание
+destroy | разрушать
+determine | определять
+device | устройство
+digital | цифровой
+disadvantage | недостаток
+disagree | не соглашаться
+disaster | катастрофа
+disease | болезнь
+display | показывать; дисплей
+distinguish | различать
+document | документ
+domestic | домашний; внутренний
+dominate | доминировать
+due to | из-за
+economy | экономика
+edge | край
+effective | эффективный
+efficient | эффективный, производительный
+element | элемент
+eliminate | устранять
+emerge | появляться
+emotion | эмоция
+emphasis | акцент, упор
+employ | нанимать
+employer | работодатель
+employment | занятость
+encourage | поощрять
+engage | вовлекать
+enormous | огромный
+ensure | обеспечивать
+entire | весь, целый
+equipment | оборудование
+essential | необходимый
+establish | устанавливать, основывать
+estimate | оценка; оценивать
+evidence | доказательство
+evil | зло
+exaggerate | преувеличивать
+examine | исследовать
+example | пример
+exchange | обмен
+exhausted | измученный
+expand | расширять(ся)
+expense | расход
+experiment | эксперимент
+explanation | объяснение
+extend | продлевать, расширять
+extreme | крайний
+facility | удобство, учреждение
+factor | фактор
+fairly | довольно; справедливо
+faith | вера
+false | ложный
+feature | особенность
+fee | плата, взнос
+figure | цифра; фигура
+financial | финансовый
+focus | фокус; сосредотачиваться
+force | сила; заставлять
+forecast | прогноз
+former | бывший
+fortune | удача; состояние
+found | основывать
+freedom | свобода
+frequent | частый
+fuel | топливо
+function | функция
+fund | фонд; финансировать
+fundamental | фундаментальный
+generation | поколение
+generous | щедрый
+genuine | подлинный, искренний
+goods | товары
+graduate | выпускник; оканчивать (вуз)
+growth | рост
+guarantee | гарантия
+handle | справляться; ручка
+harm | вред
+highlight | выделять
+hire | нанимать; брать напрокат
+identify | определять, опознавать
+identity | личность
+ignore | игнорировать
+image | образ, изображение
+impact | влияние
+impression | впечатление
+impressive | впечатляющий
+income | доход
+indicate | указывать
+individual | личность; индивидуальный
+industry | промышленность
+initial | начальный
+injure | ранить
+innovation | инновация
+insist | настаивать
+inspire | вдохновлять
+install | устанавливать
+instance | пример, случай
+institution | учреждение
+intelligent | умный
+intend | намереваться
+investigate | расследовать
+investment | инвестиция
+involve | вовлекать, включать
+issue | вопрос, проблема
+item | предмет, пункт
+journalist | журналист
+justify | оправдывать
+labour | труд
+lack | нехватка; не хватать
+latest | последний, новейший
+launch | запуск; запускать
+likely | вероятный
+link | связь; связывать
+location | местоположение
+logical | логичный
+loss | потеря
+major | основной, крупный
+majority | большинство
+mass | масса; массовый
+massive | массивный, огромный
+mature | зрелый
+maximum | максимум
+media | СМИ
+mental | психический, умственный
+method | метод
+minimum | минимум
+minority | меньшинство
+mobile | мобильный
+moreover | более того
+motivation | мотивация
+negative | отрицательный
+nevertheless | тем не менее
+nutrition | питание
+obey | подчиняться
+object | объект; возражать
+obligation | обязательство
+obtain | получать
+obvious | очевидный
+obviously | очевидно
+occur | происходить
+official | официальный
+operate | работать; оперировать
+option | вариант
+organisation | организация
+origin | происхождение
+original | оригинальный
+otherwise | иначе
+outcome | результат
+overall | в целом
+overcome | преодолевать
+participate | участвовать
+particular | особый, конкретный
+patient | терпеливый; пациент
+pattern | образец, закономерность
+permanent | постоянный
+persuade | убеждать
+phenomenon | явление
+physical | физический
+policy | политика (курс)
+political | политический
+positive | положительный
+potential | потенциал; потенциальный
+poverty | бедность
+predict | предсказывать
+pressure | давление
+previous | предыдущий
+primary | первичный, основной
+principle | принцип
+priority | приоритет
+private | частный
+procedure | процедура
+profession | профессия
+professional | профессиональный
+profit | прибыль
+progress | прогресс
+project | проект
+promote | продвигать
+proof | доказательство
+proper | правильный, надлежащий
+property | собственность
+proportion | доля, пропорция
+propose | предлагать
+prospect | перспектива
+publish | публиковать
+purchase | покупка; покупать
+purpose | цель
+pursue | преследовать (цель)
+qualification | квалификация
+range | диапазон
+rapid | быстрый
+rare | редкий
+react | реагировать
+recognise | узнавать, признавать
+reflect | отражать
+region | регион
+regular | регулярный
+reject | отклонять
+relationship | отношения
+release | выпускать
+reliable | надёжный
+rely on | полагаться на
+remain | оставаться
+remarkable | замечательный
+remove | удалять
+replace | заменять
+represent | представлять
+request | просьба
+require | требовать
+resource | ресурс
+respond | отвечать, реагировать
+responsibility | ответственность
+responsible | ответственный
+restrict | ограничивать
+reveal | раскрывать
+revenue | доход, выручка
+reward | награда
+rural | сельский
+satisfy | удовлетворять
+scheme | схема, программа
+scientific | научный
+section | раздел
+secure | надёжный; обеспечивать
+security | безопасность
+select | выбирать
+senior | старший
+sensible | разумный
+sensitive | чувствительный
+significant | значительный
+skilled | квалифицированный
+solution | решение
+source | источник
+specific | конкретный
+spending | расходы
+stable | стабильный
+statistics | статистика
+status | статус
+strategy | стратегия
+structure | структура
+struggle | борьба; бороться
+summary | краткое изложение
+supply | поставка; поставлять
+surface | поверхность
+survey | опрос
+sustainable | устойчивый, экологичный
+target | цель, мишень
+task | задача
+tax | налог
+tend | иметь тенденцию
+tension | напряжение
+theory | теория
+therefore | поэтому
+threat | угроза
+tradition | традиция
+traditional | традиционный
+transport | транспорт
+trend | тенденция
+unemployment | безработица
+unique | уникальный
+urban | городской
+valuable | ценный
+variety | разнообразие
+vehicle | транспортное средство
+version | версия
+victim | жертва
+violence | насилие
+wage | зарплата (почасовая)
+welfare | благосостояние
+widespread | широко распространённый
+willing | готовый (сделать что-то)
+witness | свидетель
+workplace | рабочее место
+worldwide | по всему миру`,
+B2:`abandon | покидать, отказываться
+abstract | абстрактный
+abuse | злоупотребление
+accelerate | ускорять
+accommodate | вмещать; размещать
+accumulate | накапливать
+accurate | точный
+adapt | адаптироваться
+adequate | достаточный, адекватный
+adjust | настраивать, приспосабливаться
+advocate | сторонник; выступать за
+aggressive | агрессивный
+allocate | выделять, распределять
+ambition | амбиция
+ambitious | амбициозный
+anticipate | предвидеть
+arise | возникать
+assess | оценивать
+asset | актив, ценность
+assign | назначать
+associate | ассоциировать
+assumption | предположение
+authority | власть, орган власти
+automatic | автоматический
+bias | предвзятость
+boost | повышать, стимулировать
+breakthrough | прорыв
+bureaucracy | бюрократия
+capture | захватывать
+cease | прекращать
+circumstance | обстоятельство
+clarify | прояснять
+collapse | крах; рушиться
+commitment | обязательство, преданность
+compensate | компенсировать
+competent | компетентный
+comprehensive | всесторонний
+compulsory | обязательный
+concept | понятие, концепция
+consciousness | сознание
+consensus | консенсус
+conservation | сохранение (природы)
+considerable | значительный
+consistent | последовательный
+constitute | составлять
+constraint | ограничение
+consumption | потребление
+contemporary | современный
+controversial | спорный
+conventional | традиционный
+corporate | корпоративный
+counterpart | аналог, коллега
+critical | критический; важнейший
+cultivate | выращивать, развивать
+curriculum | учебная программа
+decent | приличный
+dedicate | посвящать
+deforestation | вырубка лесов
+deliberately | намеренно
+demonstrate | демонстрировать
+dependent | зависимый
+deprive | лишать
+derive | происходить, извлекать
+deteriorate | ухудшаться
+detrimental | вредный
+devote | посвящать
+diminish | уменьшаться
+discrimination | дискриминация
+dispose of | избавляться от
+distinct | отчётливый, отличный
+distribute | распределять
+diverse | разнообразный
+diversity | разнообразие
+drawback | недостаток
+durable | прочный
+dynamic | динамичный
+ecosystem | экосистема
+elderly | пожилой
+emission | выброс
+enable | позволять, давать возможность
+endangered | вымирающий
+enhance | улучшать, усиливать
+enterprise | предприятие
+enthusiasm | энтузиазм
+equality | равенство
+equivalent | эквивалент
+erode | разрушать, подрывать
+ethical | этический
+evaluate | оценивать
+eventually | в конечном итоге
+evolve | развиваться
+exceed | превышать
+exclude | исключать
+exploit | эксплуатировать
+exposure | воздействие
+facilitate | облегчать
+feasible | осуществимый
+foster | способствовать
+framework | структура, рамки
+fulfil | выполнять
+gender | пол (гендер)
+generate | генерировать, создавать
+globalisation | глобализация
+gradual | постепенный
+guideline | рекомендация
+hazard | опасность
+hence | следовательно
+hypothesis | гипотеза
+illustrate | иллюстрировать
+implement | внедрять
+implication | последствие, подтекст
+imply | подразумевать
+incentive | стимул
+incorporate | включать
+inequality | неравенство
+inevitable | неизбежный
+inhabitant | житель
+inherent | присущий
+inhibit | сдерживать
+insight | понимание, озарение
+integrate | интегрировать
+integrity | честность, целостность
+intense | интенсивный
+interaction | взаимодействие
+interpret | толковать
+intervention | вмешательство
+isolated | изолированный
+legislation | законодательство
+legitimate | законный
+liable | ответственный; склонный
+lifestyle | образ жизни
+likewise | аналогично
+literacy | грамотность
+mainstream | основной поток, мейнстрим
+manipulate | манипулировать
+marginal | незначительный
+mechanism | механизм
+migration | миграция
+minimise | сводить к минимуму
+moderate | умеренный
+monitor | следить
+moral | моральный
+motive | мотив
+mutual | взаимный
+neglect | пренебрегать
+negotiate | вести переговоры
+nonetheless | тем не менее
+notion | понятие
+numerous | многочисленный
+objective | цель; объективный
+obstacle | препятствие
+offset | компенсировать
+ongoing | продолжающийся
+overwhelming | подавляющий
+paradox | парадокс
+parallel | параллельный
+perceive | воспринимать
+perception | восприятие
+perspective | точка зрения
+pose | представлять (угрозу); позировать
+precise | точный
+predominantly | преимущественно
+prejudice | предрассудок
+preserve | сохранять
+prevalent | распространённый
+prioritise | расставлять приоритеты
+productivity | производительность
+prohibit | запрещать
+prominent | известный, выдающийся
+prosperity | процветание
+province | провинция
+qualify | квалифицироваться
+radical | радикальный
+rational | рациональный
+reinforce | усиливать
+reluctant | неохотный
+renewable | возобновляемый
+reside | проживать
+resilient | устойчивый, стойкий
+resolve | решать, разрешать
+restore | восстанавливать
+retain | сохранять, удерживать
+retire | уходить на пенсию
+reverse | обратный; поворачивать вспять
+revolution | революция
+rigid | жёсткий
+scarce | дефицитный
+scope | масштаб, рамки
+sector | сектор
+sedentary | малоподвижный
+shift | сдвиг; смещать
+shortage | нехватка
+simultaneously | одновременно
+so-called | так называемый
+sophisticated | сложный, изощрённый
+spontaneous | спонтанный
+stimulate | стимулировать
+subsequent | последующий
+substantial | существенный
+substitute | замена; заменять
+subtle | тонкий, едва заметный
+superior | превосходящий
+surveillance | наблюдение, слежка
+suspend | приостанавливать
+sustain | поддерживать
+tackle | решать (проблему), браться за
+tendency | тенденция
+thereby | тем самым
+thrive | процветать
+tolerate | терпеть
+transform | преобразовывать
+transition | переход
+transparent | прозрачный
+trigger | вызывать, запускать
+ultimately | в конечном счёте
+undergo | подвергаться
+underlying | лежащий в основе
+undermine | подрывать
+unprecedented | беспрецедентный
+utilise | использовать
+valid | действительный, обоснованный
+vary | различаться
+viable | жизнеспособный
+virtual | виртуальный
+vital | жизненно важный
+vulnerable | уязвимый
+wealthy | богатый
+well-being | благополучие
+whereby | посредством чего
+widen | расширять
+yield | давать (результат); урожай`};
+const FREQ = [], FWEEK = {};
+(function(){ const rows = ["A2","B1","B2"].flatMap(l => FREQ_RAW[l].split("\n").map(x=>x.split("|").map(y=>y.trim())).filter(x=>x[0]&&x[1]).map((x,i)=>[l,i,x[0],x[1]]));
+  const weeks = STUDY_WEEKS; // A2 → B1 → B2 in order, spread evenly over the study blocks (not review blocks)
+  rows.forEach(([l,i,en,ru],k) => { const key = `f${l}-${i}`, w = weeks[Math.floor(k*weeks.length/rows.length)]; FREQ.push({key, en, ru, lv:l, w}); (FWEEK[w] ||= []).push({key, en, ru}); }); })();
 function vocabOf(w){ const out = []; VOCAB.forEach(st => st.items.forEach(([en,ru],i) => { const key = `v${st.id}-${i}`; if(VWEEK[key]===w) out.push({key, en, ru, set:st.id}); })); return out; }
-function weekItems(w){ return (CARDS[w]||[]).map((c,i)=>({key:`${w}-${i}`, en:c[0], ru:c[1]})).concat(vocabOf(w)); }
+function weekItems(w){ return (CARDS[w]||[]).map((c,i)=>({key:`${w}-${i}`, en:c[0], ru:c[1]})).concat(vocabOf(w), FWEEK[w]||[]); }
 const curWeek = () => Math.max(1, Math.min(39, weekOf(today())));
 
 // ---------- dictionary ----------
@@ -4368,6 +5627,7 @@ function qzAllItems(){
   const out = [];
   Object.keys(CARDS).forEach(w => CARDS[w].forEach((c,i)=>out.push({key:`${w}-${i}`, en:c[0], ru:c[1]})));
   VOCAB.forEach(st => st.items.forEach(([en,ru],i)=>out.push({key:`v${st.id}-${i}`, en, ru})));
+  FREQ.forEach(x => out.push({key:x.key, en:x.en, ru:x.ru}));
   (S.words||[]).forEach(x => out.push({key:"u"+x.id, en:x.en, ru:x.ru}));
   (S.sets||[]).forEach(st => st.items.forEach((it,i)=>out.push({key:`s${st.id}-${i}`, en:it[0], ru:it[1]})));
   return out;
