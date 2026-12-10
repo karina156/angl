@@ -233,9 +233,9 @@ details.week.rev .wt small,details.week.rev .wn{color:var(--on-color)}
 .bandl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.bandl li{display:flex;gap:12px;align-items:flex-start;padding:6px 10px;border-radius:12px}.bandl li.hl{background:var(--lime);color:var(--on-color)}
 .bandl .bn{font-size:22px;min-width:1.5ch}.bandl small{display:block;opacity:.7}
 .act{margin-top:16px}.act h3{margin-top:0}.actgrid{margin-top:0}.act-tiles{margin-top:8px}
-.heat-scroll{overflow-x:auto;padding-bottom:4px}.heat-m{display:grid;grid-template-columns:repeat(39,14px);gap:3px;margin-left:26px;font-size:11px;color:var(--muted);height:16px;min-width:max-content}.heat-m span{white-space:nowrap}
+.heat-scroll{overflow-x:auto;padding-bottom:4px}.heat-m{display:grid;grid-template-columns:repeat(78,14px);gap:3px;margin-left:26px;font-size:11px;color:var(--muted);height:16px;min-width:max-content}.heat-m span{white-space:nowrap}
 .heat-wrap{display:flex;gap:6px;min-width:max-content}.heat-d{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:10px;color:var(--muted);width:20px}
-.heat{display:grid;grid-template-columns:repeat(39,14px);grid-template-rows:repeat(7,14px);gap:3px}
+.heat{display:grid;grid-template-columns:repeat(78,14px);grid-template-rows:repeat(7,14px);gap:3px}
 .hc{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--line)}.hc.l1{background:var(--accent-soft)}.hc.l2{background:color-mix(in srgb,var(--accent) 55%,var(--accent-soft))}.hc.l3{background:var(--accent)}.hc.l4{background:var(--orange)}
 .hc.f{opacity:.45}.hc.t{outline:2px solid var(--ink);outline-offset:1px}
 .heat-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:10px}.heat-leg .hc{width:12px;height:12px}
@@ -850,7 +850,9 @@ const MAT = {
   }
  ]
 };
-const START = "2026-11-02";
+const START = "2026-12-14";
+// One course week (block) spans WK calendar days: 39 blocks x 2 weeks = to June 2028.
+const WK = 14;
 const REVIEW = new Set([4,8,12,16,20,24,28,32,36]);
 const STAGES = [
   {id:"a2-b1", name:"A2 → B1", weeks:[1,12], lvl:"A2–B1"},
@@ -3113,8 +3115,8 @@ const add = (s,n) => toS(toD(s)+n*DAY);
 const dow = s => (new Date(toD(s)).getUTCDay()+6)%7; // 0 = Monday
 const realToday = () => { const n = new Date(); return toS(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())); };
 const fmt = (s,o) => new Date(toD(s)).toLocaleDateString("ru-RU",Object.assign({timeZone:"UTC"},o||{day:"numeric",month:"long"}));
-const END = add(START,39*7-1);
-const weekOf = s => Math.floor((toD(s)-toD(START))/DAY/7)+1;
+const END = add(START,39*WK-1);
+const weekOf = s => Math.floor((toD(s)-toD(START))/DAY/WK)+1;
 const stageOf = w => STAGES.findIndex(st => w>=st.weeks[0] && w<=st.weeks[1]);
 
 // ---------- tasks ----------
@@ -3175,9 +3177,11 @@ function writePrompt(w){ const [g,v,t]=W[w]; return `Act as a strict but fair IE
 // 6 days and 13 hours; minutes are scaled by hours/13 and the week's tasks are spread over the chosen days.
 // Task ids come from the template, so ticks survive a change of mode.
 const BASE = [], BYID = {}; // all tasks
-const DEF_CFG = {days:[1,1,1,1,1,1,0], hours:13};
-function cfg(){ const c = S.cfg || DEF_CFG; const days = c.days.filter(Boolean).length >= 2 ? c.days : DEF_CFG.days; return {days, hours: Math.min(25, Math.max(4, Number(c.hours)||13))}; }
+const DEF_CFG = {days:[1,1,1,1,1,1,0], hours:8};
+function cfg(){ const c = S.cfg || DEF_CFG; const days = c.days.filter(Boolean).length >= 2 ? c.days : DEF_CFG.days; const h = Number(c.hours)||DEF_CFG.hours; return {days, hours: Math.min(25, Math.max(4, h===13 ? DEF_CFG.hours : h))}; }
 const studyDays = () => cfg().days.map((on,i)=>on?i:-1).filter(i=>i>=0);
+// Study days of one block, as offsets 0..WK-1 from the block start.
+const studyOffs = () => { const D = cfg().days, o = []; for(let i = 0; i < WK; i++) if(D[i%7]) o.push(i); return o; };
 // Review weeks and weeks 37–38 get a recap lesson per day built from earlier lessons:
 // the rule is folded (recall first, then check), plus the hardest task of each lesson.
 const RECAP = new Set([...REVIEW, 37, 38]);
@@ -3188,7 +3192,7 @@ function weakWeeks(w){
   const top = Object.keys(cnt).map(Number).sort((a,b) => cnt[b]-cnt[a]).filter(x => w===37 ? x < 26 || x===27 : true);
   const other = w===37 ? 38 : 37, taken = new Set(sel[other]||[]);
   const pick = [...top.filter(x=>!taken.has(x)), ...WEAK_DEF[w]].filter((x,i,a) => a.indexOf(x)===i).slice(0,3).sort((a,b)=>a-b);
-  if(today() >= add(START,(w-1)*7)) sel[w] = pick; // frozen once the week starts, so saved answers keep their questions
+  if(today() >= add(START,(w-1)*WK)) sel[w] = pick; // frozen once the week starts, so saved answers keep their questions
   return pick;
 }
 let recapsBuilt = false;
@@ -3206,16 +3210,16 @@ function buildRecaps(){
 }
 function buildBase(){
   recapsBuilt = false; DDM = {};
-  const C = cfg(), days = studyDays(), f = C.hours/13;
+  const C = cfg(), days = studyOffs(), f = C.hours*WK/7/13;
   BASE.length = 0; for(const k in BYID) delete BYID[k];
   for(let w=1; w<=39; w++){
     const tpl = REVIEW.has(w)?REV:NORMAL;
     const flat = []; tpl.forEach((day,d)=> day.forEach(([skill,min,kind],i)=> flat.push({id:`w${w}d${d}t${i}`, w, d, skill, kind, min: Math.max(10, Math.round(min*f/5)*5)})));
     const total = flat.reduce((a,t)=>a+t.min,0); let cum = 0;
     flat.forEach(t => {
-      const slot = days.length===6 ? Math.min(t.d, 5) : Math.min(days.length-1, Math.floor((cum + t.min/2) / total * days.length));
+      const slot = Math.min(days.length-1, Math.floor((cum + t.min/2) / total * days.length));
       cum += t.min;
-      const x = {id:t.id, w, date:add(START,(w-1)*7+days[slot]), skill:t.skill, min:t.min, kind:t.kind};
+      const x = {id:t.id, w, date:add(START,(w-1)*WK+days[slot]), skill:t.skill, min:t.min, kind:t.kind};
       BASE.push(x); BYID[x.id] = x;
     });
   }
@@ -3226,7 +3230,7 @@ const pieceDone = (t,k) => !!(S.done[t.id] || S.done[t.id+"#"+k]);
 // Tasks the site can check by itself tick automatically: grammar when that day's course lesson is finished,
 // words when at least 10 cards were answered that day.
 var DDM = {};
-function lessonDoneOn(w, date){ const m = DDM[w] ||= Object.fromEntries(weekDays(w).map(d => [d.date, d.done])); return !!m[date]; }
+function lessonDoneOn(w, date){ const m = DDM[w] ||= weekDays(w).filter(d => d.theory); const x = m.filter(d => d.date <= date).pop() || m[0]; return !!(x && x.done); }
 function autoDone(t){ return t.skill==="grammar" ? lessonDoneOn(t.w, t.date) : t.skill==="words" ? ((S.clog||{})[t.date]||0) >= 10 : false; }
 const isDone = id => { const t = BYID[id]; return !!S.done[id] || partsOf(t).every((m,k)=>S.done[id+"#"+k]) || autoDone(t); };
 
@@ -3271,7 +3275,9 @@ const today = () => (S.sim && /^\d{4}-\d{2}-\d{2}$/.test(S.sim)) ? S.sim : realT
 // then over the next review week (+60 min a day). Whatever still does not fit is backlog.
 function plan(){
   const T = today(), moved = {}, extra = {}, backlog = [], parentMoved = {}, pieces = {};
-  const overdue = BASE.filter(t => !isDone(t.id) && (t.date < T || S.skipped[t.date]));
+  const weekStart = add(T, -dow(T));
+  // Missed word cards are not moved: interval repetition brings the words back by itself.
+  const overdue = BASE.filter(t => !isDone(t.id) && t.skill !== "words" && t.date >= weekStart && (t.date < T || S.skipped[t.date]));
   const SD = cfg().days, cap = s => SD[dow(s)] ? 30 : 120;
   const queue = [];
   for(const t of overdue){ const ps = partsOf(t); ps.forEach((m,k)=>{ if(!pieceDone(t,k)) queue.push({id:t.id+"#"+k, parent:t.id, w:t.w, skill:t.skill, kind:t.kind, date:t.date, min:m, part:k+1, of:ps.length}); }); }
@@ -3288,17 +3294,17 @@ function plan(){
       if(e + t.min <= cap(s) && (best===null || e < (extra[best]||0))) best = s;
     }
     placed = best;
-    if(!placed){
+    if(false){
       const wk = Math.max(1, weekOf(from));
       const rw = [...REVIEW].find(r => r > wk || (r===wk && dow(from)<6));
       if(rw){
         let b2 = null;
-        for(const d of studyDays()){ const s = add(START,(rw-1)*7+d); if(s < from || S.skipped[s]) continue; const e = extra[s]||0; if(e + t.min <= 60 && (b2===null || e < (extra[b2]||0))) b2 = s; }
+        for(const d of studyDays()){ const s = add(START,(rw-1)*WK+d); if(s < from || S.skipped[s]) continue; const e = extra[s]||0; if(e + t.min <= 60 && (b2===null || e < (extra[b2]||0))) b2 = s; }
         placed = b2;
       }
     }
     if(placed){ moved[t.id] = placed; extra[placed] = (extra[placed]||0) + t.min; (parentMoved[t.parent] ||= []).push(placed); }
-    else backlog.push(t);
+    // whatever does not fit this week is simply skipped: no debt piles up
   }
   return {moved, extra, backlog, parentMoved, pieces, overdueCount: overdue.length};
 }
@@ -3320,11 +3326,11 @@ function toast(msg, ms){ const el=$("#toast"); el.classList.toggle("up", !!S.tim
 // Tab groups: the tab and the pages it covers. Pages of a group get a small sub-navigation.
 const GROUPS = [["home",[["home","Сегодня"],["today","Календарь"]]],["course",[]],["practice",[]],["cards",[["cards","Карточки"],["dict","Словарь"]]],["notes",[]],["progress",[]],["ielts",[["howto","Как пользоваться"],["ielts","Всё об IELTS"],["materials","Материалы"]]]];
 function tabGroup(route){ if(STAGES.some(s=>s.id===route)) route = "course"; return GROUPS.find(([k,p]) => k===route || p.some(x=>x[0]===route)) || GROUPS[0]; }
-const LEAD = {home:"Начинайте отсюда каждый день: план из 4 шагов, сверху вниз.", today:"Календарь всех 39 недель. Пропущенное само переносится на ближайшие дни.", course:"Уроки по неделям. В каждом дне теория и задания от простых к сложным.", practice:"Короткие упражнения после урока, 15–20 минут: выберите одну плитку.", cards:"Карточки слов: новые слова недели и повторение по интервалам.", dict:"Словарь всех слов курса с поиском.", notes:"Ваши конспекты из всех недель и свободные заметки.", progress:"Результаты пробных тестов, активность и резервная копия.", ielts:"Всё об экзамене: формат, баллы, критерии.", materials:"Внешние материалы: видео, тесты, подкасты.", howto:"Как устроен сайт и как заниматься каждый день."};
+const LEAD = {home:"Начинайте отсюда каждый день: план из 4 шагов, сверху вниз.", today:"Календарь всех 39 блоков по 2 недели. Пропущенное переносится только в пределах текущей недели, долг не копится.", course:"Уроки по неделям. В каждом дне теория и задания от простых к сложным.", practice:"Короткие упражнения после урока, 15–20 минут: выберите одну плитку.", cards:"Карточки слов: новые слова недели и повторение по интервалам.", dict:"Словарь всех слов курса с поиском.", notes:"Ваши конспекты из всех недель и свободные заметки.", progress:"Результаты пробных тестов, активность и резервная копия.", ielts:"Всё об экзамене: формат, баллы, критерии.", materials:"Внешние материалы: видео, тесты, подкасты.", howto:"Как устроен сайт и как заниматься каждый день."};
 function subnav(route){ const g = tabGroup(route), key = STAGES.some(s=>s.id===route) ? "course" : route; return (g[1].length ? `<nav class="subnav">${g[1].map(([k,v])=>`<a href="#${k}" class="${k===route?"on":""}">${v}</a>`).join("")}</nav>` : "") + (LEAD[key] ? `<p class="lead">${LEAD[key]}</p>` : ""); }
 function header(){
   const T = today(), w = weekOf(T);
-  $("#weekLbl").textContent = T < START ? `Старт через ${Math.round((toD(START)-toD(T))/DAY)} дн.` : T > END ? "Программа пройдена" : `Неделя ${w} из 39`;
+  $("#weekLbl").textContent = T < START ? `Старт через ${Math.round((toD(START)-toD(T))/DAY)} дн.` : T > END ? "Программа пройдена" : `Блок ${w} из 39 (2 недели)`;
   const p = pctOf(BASE); $("#allBar").style.width = p+"%"; $("#allPct").textContent = p+"%";
   const route = location.hash.slice(1) || "home";
   const g = tabGroup(route);
@@ -3351,7 +3357,7 @@ function taskRow(t, s, P, opts){
 let cfgDraft = null;
 function cfgPanel(){
   const C = cfgDraft || cfg(), n = C.days.filter(Boolean).length, avg = C.hours / Math.max(1,n), cur = cfg();
-  const warn = n < 2 ? "Выберите хотя бы 2 дня." : C.hours < 10 ? "Меньше 10 часов в неделю: до 7.5 к экзамену, скорее всего, не хватит практики. Реалистичная цель при таком режиме около 6.5–7." : avg > 4 ? "Больше 4 часов в день тяжело держать 9 месяцев подряд. Лучше добавить день." : "";
+  const warn = n < 2 ? "Выберите хотя бы 2 дня." : C.hours < 10 ? "Меньше 10 часов в неделю: до 7.5 к экзамену, скорее всего, не хватит практики. Реалистичная цель при таком режиме около 6.5–7." : avg > 4 ? "Больше 4 часов в день тяжело держать полтора года подряд. Лучше добавить день." : "";
   const changed = cfgDraft && (cfgDraft.hours !== cur.hours || cfgDraft.days.join() !== cur.days.join());
   return `<details class="panel cfgp" id="cfgPanel"${cfgDraft?" open":""}><summary><span>Мой режим</span><span class="pill">${cur.days.filter(Boolean).length} ${plural(cur.days.filter(Boolean).length,"день","дня","дней")} · ${cur.hours} ч в неделю</span><span class="cfg-ed">изменить</span></summary>
   <p class="rv-l">Дни занятий</p><div class="fchips">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d,i)=>`<button class="fchip${C.days[i]?" on":""}" data-cfgday="${i}">${d}</button>`).join("")}</div>
@@ -3404,12 +3410,11 @@ function viewCalendar(){
   const list = own.map(t=>taskRow(t,selDate,P,{})).join("") + incoming.map(t=>taskRow(t,selDate,P,{incoming:true})).join("");
   const backlogMin = P.backlog.reduce((a,t)=>a+t.min,0);
   let notice = "";
-  if(backlogMin > 0) notice = `<div class="notice warn">Отставание: ${P.backlog.length} заданий (${Math.round(backlogMin/60)} ч) не помещаются до ближайшей недели-повторения. Можно сократить дополнительные материалы или сдвинуть дату экзамена.</div>`;
-  else if(P.overdueCount) notice = `<div class="notice info">Пропущенные задания (${P.overdueCount}) перенесены на следующие дни: не больше +30 минут в будни и до 2 часов в воскресенье.</div>`;
+  if(P.overdueCount) notice = `<div class="notice info">Пропущенные задания (${P.overdueCount}) перенесены на следующие дни: не больше +30 минут в будни и до 2 часов в воскресенье. Что не поместилось, просто пропускается.</div>`;
   const canSkip = selDate >= T && selDate <= END && own.length;
   return `
   <h2>Календарь <em>занятий</em></h2>
-  <p class="sub">Отмечайте выполненные задания. Если день пропущен, его задания сами распределятся по оставшимся дням недели, а остаток уйдёт в ближайшую неделю-повторение.</p>
+  <p class="sub">Отмечайте выполненные задания. Если день пропущен, его задания распределятся по оставшимся дням этой недели. Что не поместилось, просто пропускается, долг не копится.</p>
   ${notice}
   <div class="grid2">
     <section class="panel" aria-label="Календарь">
@@ -3445,7 +3450,7 @@ function daySteps(day){
   const L = DAYX[w], heads = d && L ? L.filter((_,j)=>Math.min(days.length-1, Math.floor(j*days.length/L.length))===d.k).map(x=>x.h) : [];
   const answered = d ? d.items.filter(it => S.ans[it.key]!==undefined).length : 0;
   return [
-    d && {ok:d.done, short:"урок дня", label:`Урок: ${esc(heads.join(" · ") || W[w][0])}`, sub:`${rest?"сегодня выходной, можно догнать · ":""}неделя ${w}, день ${d.k+1} · заданий ${answered} из ${d.items.length}`, attrs:`href="#course" data-golesson="${w}:${d.k}"`, btn:d.done?"Открыть":answered?"Продолжить":"Начать"},
+    d && {ok:d.done, short:"урок дня", label:`Урок: ${esc(heads.join(" · ") || W[w][0])}`, sub:`${rest?"сегодня выходной, можно догнать · ":""}блок ${w}, день ${d.k+1} · заданий ${answered} из ${d.items.length}`, attrs:`href="#course" data-golesson="${w}:${d.k}"`, btn:d.done?"Открыть":answered?"Продолжить":"Начать"},
     {ok:cardsDue===0 || cardsToday>=10, short:"карточки слов", label:"Карточки слов", sub:cardsDue?`к повторению ${cardsDue}, сегодня пройдено ${cardsToday}`:"на сегодня всё повторено", attrs:`href="#cards" data-qzset="due"`, btn:"Повторить"},
     {ok:wd===5, short:"разминка", label:`Разминка: 5 вопросов из прошлых недель${tip("Короткая проверка старых тем, чтобы они не забывались. Каждый день новые вопросы.")}`, sub:`сделано ${wd} из 5`, attrs:`href="#practice" data-prgo-home="warm"`, btn:"Открыть"},
     {ok:errDue===0, short:"работа над ошибками", label:`Работа над ошибками${tip("Каждый неверный ответ возвращается через 1, 3 и 7 дней, пока вы не ответите верно три раза подряд.")}`, sub:errDue?`${errDue} ${plural(errDue,"ошибка","ошибки","ошибок")} к повторению`:"ошибок к повторению нет", attrs:`href="#practice" data-prgo-home="err"`, btn:"Открыть"}
@@ -3510,7 +3515,7 @@ function viewHome(){
     const tasks = BASE.filter(t => t.w>=st.weeks[0] && t.w<=st.weeks[1]); const p = pctOf(tasks);
     const n = st.weeks[1]-st.weeks[0]+1;
     return `<a class="lvl ${colors[i]}" href="#${st.id}"><div class="lvl-top"><span class="lvl-name">${st.name}</span><span class="pill">${n} недель</span></div>
-      <div class="pills"><span class="pill">недели ${st.weeks[0]}–${st.weeks[1]}</span><span class="pill">с ${fmt(add(START,(st.weeks[0]-1)*7))}</span></div>
+      <div class="pills"><span class="pill">недели ${st.weeks[0]}–${st.weeks[1]}</span><span class="pill">с ${fmt(add(START,(st.weeks[0]-1)*WK))}</span></div>
       <p class="lvl-desc">${desc[i]}</p>
       <div class="lvl-bar"><div class="bar"><i style="width:${p}%"></i></div><span class="pct">${p}%</span></div></a>`;
   }).join("");
@@ -3519,11 +3524,11 @@ function viewHome(){
 <div class="hero-side">
       <span class="eyebrow">${before?"до старта":"сейчас"}</span>
       <span class="big">${before?daysLeft:w}</span>
-      <span class="big-sub">${before?(daysLeft===1?"день":daysLeft<5?"дня":"дней")+" · старт "+fmt(START):"неделя из 39 · "+esc(W[w][0])}</span>
+      <span class="big-sub">${before?(daysLeft===1?"день":daysLeft<5?"дня":"дней")+" · старт "+fmt(START):"блок из 39 · "+esc(W[w][0])}</span>
       <div class="lvl-bar"><div class="bar"><i style="width:${pctOf(BASE)}%"></i></div><span class="pct">${pctOf(BASE)}%</span></div>
     </div>
     
-    <div class="tile c-lime"><span class="tile-h">${doneH} ч позади</span><span>до экзамена ${examDays} дн., пробные тесты на неделях 12, 25, 32</span></div>
+    <div class="tile c-lime"><span class="tile-h">${doneH} ч позади</span><span>до экзамена ${examDays} дн., пробные тесты в блоках 12, 25, 32</span></div>
   </section>
   ${lessonOfDay(day)}
   <section class="block">
@@ -3559,7 +3564,7 @@ const KORD = {m:0, t:1, h:2};
 function dayLessonItems(w, j){ return ((DAYX[w]||[])[j]||{q:[]}).q.map((x,i) => ({k:x[0], key:`${w}-d${j}-${i}`, q:x.slice(1)})); }
 function weekDays(w){
   if(!recapsBuilt) buildRecaps();
-  const days = studyDays(), n = days.length, lad = weekLadder(w), units = thUnits(w), L = DAYX[w];
+  const days = studyOffs(), n = days.length, lad = weekLadder(w), units = thUnits(w), L = DAYX[w];
   const thDays = Math.min(units.length, n);
   return days.map((d,k) => {
     let items = lad.filter((_,i) => Math.floor(i*n/lad.length)===k);
@@ -3570,7 +3575,7 @@ function weekDays(w){
       items = js.flatMap(j => dayLessonItems(w, j)).concat(items).sort((a,b) => KORD[a.k]-KORD[b.k]);
     }
     const right = items.filter(it => exRight(it, S.ans[it.key])).length, answered = items.filter(it => S.ans[it.key]!==undefined).length;
-    return {k, d, date:add(START,(w-1)*7+d), theory, items, right, done: items.length>0 && answered===items.length, lvl: items.some(i=>i.k==="h") ? "hard" : items.some(i=>i.k==="t") ? "mid" : items.length ? "easy" : ""};
+    return {k, d, date:add(START,(w-1)*WK+d), theory, items, right, done: items.length>0 && answered===items.length, lvl: items.some(i=>i.k==="h") ? "hard" : items.some(i=>i.k==="t") ? "mid" : items.length ? "easy" : ""};
   });
 }
 const DS = {}; // week -> selected day
@@ -3618,14 +3623,14 @@ function weekCard(w){
     const tabs = [["dy","По дням"],["wd",`Слова · ${items.length}`],["nt","Мой конспект"+nNotes],["mt","Доп. материалы"]];
     const wtm = weekTime(w), g = wtm.bySkill.grammar||0;
     const days = weekDays(w), sel = daySel(w, days);
-    const dayPills = days.map(d => `<button class="dpill${d.k===sel?" on":""}${d.done?" done":""}" data-wday="${w}:${d.k}"><b>День ${d.k+1}${d.done?" ✓":""}</b><small>${["пн","вт","ср","чт","пт","сб","вс"][d.d]}, ${fmt(d.date,{day:"numeric",month:"short"})}</small></button>`).join("");
+    const dayPills = days.map(d => `<button class="dpill${d.k===sel?" on":""}${d.done?" done":""}" data-wday="${w}:${d.k}"><b>День ${d.k+1}${d.done?" ✓":""}</b><small>${["пн","вт","ср","чт","пт","сб","вс"][d.d%7]}, ${fmt(d.date,{day:"numeric",month:"short"})}</small></button>`).join("");
     const dayPanels = days.map(d => `<div class="dpanel${d.k===sel?" on":""}" data-dp="${w}:${d.k}"><div class="wcols">
         <div><h4>Теория дня ${d.k+1}</h4>${d.theory ? `<div class="theory">${d.theory}</div>` : `<p class="dnote">${TH[w] ? "Сегодня без новой теории: закрепляем. Перечитайте правило недели и сделайте задания справа." : rev ? `Неделя повторения: темы недель ${w-3}–${w-1}. Перечитайте их теорию в курсе и проверьте себя заданиями.` : "Сегодня день практики."}</p>`}
           ${TH[w] && days.length > 1 ? `<details class="allth"><summary>Вся теория недели</summary><div class="theory">${TH[w]}</div></details>` : ""}
           ${aiExplainHTML(w, d)}<div class="more-gpt"><button class="gpt" data-promptw="${w}" data-kind="explain">Объяснить тему с ChatGPT</button></div></div>
         <div><h4>Задания дня ${d.k+1} <span class="dlvl ${d.lvl}">${{easy:"легко",mid:"средне",hard:"сложнее"}[d.lvl]||""}</span></h4>${d.items.length ? `<div class="ex">${d.items.map((it,i)=>exItem(w, it, i+1)).join("")}<p class="score">${d.right} / ${d.items.length} верно</p></div>${aiMoreHTML(w, d)}<div class="more-gpt"><button class="gpt" data-daygpt="${w}:${d.lvl}">Ещё 10 заданий этого уровня с ChatGPT</button></div>` : `<div class="locked">${w===39?"Неделя экзамена: сделайте разминку на вкладке «Тренировка», повторите карточки и отдохните.":"В этот день заданий нет."}</div>`}</div></div></div>`).join("");
     return `<details class="week${rev?" rev":""}" ${open?"open":""} id="week-${w}" data-search="${esc(weekSearch(w))}">
-      <summary><span class="wn">Нед. ${w}</span><span class="wt">${esc(W[w][0])}<small>${fmt(add(START,(w-1)*7))} · ${esc(W[w][1])}</small></span><span class="wp"><span class="bar"><i style="width:${wp}%"></i></span><span class="pct">${wp}%</span></span></summary>
+      <summary><span class="wn">Блок ${w}</span><span class="wt">${esc(W[w][0])}<small>${fmt(add(START,(w-1)*WK))} · ${esc(W[w][1])}</small></span><span class="wp"><span class="bar"><i style="width:${wp}%"></i></span><span class="pct">${wp}%</span></span></summary>
       <div class="wbody">${rvFocus(w)}
         <div class="wtop"><div class="wtabs" role="tablist">${tabs.map(([k,v])=>`<button class="wtab${tab===k?" on":""}" data-wtab="${w}:${k}" role="tab">${v}</button>`).join("")}</div>
         <div class="wtime"><span class="pill" title="Сколько времени заложено на эту неделю">план ${hm(wtm.plan)}</span><span class="pill${wtm.spent>wtm.plan?" overp":""}" title="Отмеченные задания и таймер">сделано ${hm(wtm.spent)}</span>${g?`<button class="gpt tmr" data-topictimer="${w}" data-min="${Math.min(g,60)}">▶ Засечь ${Math.min(g,60)} мин</button>`:""}</div></div>
@@ -4678,14 +4683,14 @@ function streaks(by){
 }
 const heatLvl = m => m <= 0 ? 0 : m < 30 ? 1 : m < 90 ? 2 : m < 150 ? 3 : 4;
 function chartHeat(by){
-  const T = today(), days = 39*7;
+  const T = today(), days = 39*WK;
   let cells = "";
   for(let i = 0; i < days; i++){
     const d = add(START, i), o = by[d], m = o ? o.min : 0, c = o ? o.cards : 0;
     const lv = heatLvl(m) || (c ? 1 : 0);
     cells += `<i class="hc l${lv}${d===T?" t":""}${d>T?" f":""}" style="grid-column:${Math.floor(i/7)+1};grid-row:${i%7+1}" title="${fmt(d)}: ${m} мин${c?`, карточек ${c}`:""}"></i>`;
   }
-  const months = []; for(let w = 0; w < 39; w++){ const d = add(START, w*7); const prev = w ? add(START,(w-1)*7) : null; if(!prev || d.slice(5,7) !== prev.slice(5,7)) months.push(`<span style="grid-column:${w+1}">${fmt(d,{month:"short"}).replace(".","")}</span>`); }
+  const months = []; for(let w = 0; w < 39*WK/7; w++){ const d = add(START, w*7); const prev = w ? add(START,(w-1)*7) : null; if(!prev || d.slice(5,7) !== prev.slice(5,7)) months.push(`<span style="grid-column:${w+1}">${fmt(d,{month:"short"}).replace(".","")}</span>`); }
   return `<div class="heat-scroll"><div class="heat-m">${months.join("")}</div><div class="heat-wrap"><div class="heat-d"><span>пн</span><span></span><span>ср</span><span></span><span>пт</span><span></span><span>вс</span></div><div class="heat">${cells}</div></div></div>
   <div class="heat-leg">меньше <i class="hc l0"></i><i class="hc l1"></i><i class="hc l2"></i><i class="hc l3"></i><i class="hc l4"></i> больше <span>· до 30 мин · до 1,5 ч · до 2,5 ч · больше</span></div>`;
 }
@@ -4694,13 +4699,13 @@ function chartWeeks(by){
   const rows = [];
   for(let w = 1; w <= 39; w++){
     const plan = BASE.filter(t=>t.w===w).reduce((a,t)=>a+t.min,0)/60;
-    let fact = 0; for(let i = 0; i < 7; i++){ const o = by[add(START,(w-1)*7+i)]; if(o) fact += o.min; }
+    let fact = 0; for(let i = 0; i < WK; i++){ const o = by[add(START,(w-1)*WK+i)]; if(o) fact += o.min; }
     rows.push({w, plan, fact: fact/60});
   }
-  const max = Math.max(14, ...rows.map(r=>Math.max(r.plan, r.fact)));
+  const max = Math.max(14*WK/7, ...rows.map(r=>Math.max(r.plan, r.fact)));
   const H = 160, bw = 100/39;
   const bars = rows.map((r,i) => { const x = i*bw; const ph = r.plan/max*H, fh = r.fact/max*H; const past = r.w <= cw;
-    return `<g><title>Неделя ${r.w}: план ${r.plan.toFixed(1)} ч, факт ${r.fact.toFixed(1)} ч</title><rect x="${x+bw*.12}%" y="${H-ph}" width="${bw*.76}%" height="${ph}" rx="3" class="wp-plan${past?"":" fut"}"/>${r.fact?`<rect x="${x+bw*.27}%" y="${H-fh}" width="${bw*.46}%" height="${fh}" rx="3" class="wp-fact${r.fact>=r.plan*0.9?" ok":""}"/>`:""}${r.w===cw?`<rect x="${x}%" y="0" width="${bw}%" height="${H}" class="wp-now"/>`:""}</g>`; }).join("");
+    return `<g><title>Блок ${r.w}: план ${r.plan.toFixed(1)} ч, факт ${r.fact.toFixed(1)} ч</title><rect x="${x+bw*.12}%" y="${H-ph}" width="${bw*.76}%" height="${ph}" rx="3" class="wp-plan${past?"":" fut"}"/>${r.fact?`<rect x="${x+bw*.27}%" y="${H-fh}" width="${bw*.46}%" height="${fh}" rx="3" class="wp-fact${r.fact>=r.plan*0.9?" ok":""}"/>`:""}${r.w===cw?`<rect x="${x}%" y="0" width="${bw}%" height="${H}" class="wp-now"/>`:""}</g>`; }).join("");
   const ticks = [1,5,10,15,20,25,30,35,39].map(w=>`<span style="left:${(w-.5)*bw}%">${w}</span>`).join("");
   const done = rows.filter(r=>r.w<=cw), pSum = done.reduce((a,r)=>a+r.plan,0), fSum = done.reduce((a,r)=>a+r.fact,0);
   return `<svg class="wchart" viewBox="0 0 100 ${H}" preserveAspectRatio="none" width="100%" height="${H}" role="img" aria-label="План и факт по неделям">${bars}</svg><div class="wticks">${ticks}</div>
@@ -4720,7 +4725,7 @@ const SCORE_SER = [["Общий балл","var(--black)"],["Listening","var(--ac
 function chartScores(){
   const pts = (S.ach||[]).filter(a => /^\d(\.\d)?$/.test(String(a.band)) && parseFloat(a.band) <= 9 && SCORE_SER.some(s=>s[0]===a.skill)).map(a => ({d:a.date, b:parseFloat(a.band), k:a.skill})).sort((a,b)=>a.d.localeCompare(b.d));
   if(!pts.length) return `<p class="empty">Добавьте результаты пробных тестов с баллом от 0 до 9 в форме ниже, и здесь появится кривая. Пунктир показывает цель 7.5.</p>`;
-  const d0 = pts[0].d < START ? pts[0].d : START, d1 = add(START, 39*7);
+  const d0 = pts[0].d < START ? pts[0].d : START, d1 = add(START, 39*WK);
   const span = (toD(d1)-toD(d0)) || 1, W = 600, H = 220, P = 30;
   const x = d => P + (toD(d)-toD(d0))/span*(W-P-10), y = b => 10 + (9-b)/5*(H-40);
   const grid = [4,5,6,7,8,9].map(b => `<line x1="${P}" x2="${W-10}" y1="${y(b)}" y2="${y(b)}" class="gl"/><text x="${P-8}" y="${y(b)+4}" class="gt" text-anchor="end">${b}</text>`).join("");
